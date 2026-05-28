@@ -4,13 +4,27 @@ import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.util.Properties;
 
+/**
+ * Контейнер внедрения зависимостей.
+ * <p>
+ * Отвечает за чтение конфигурации, связывания интерфейсов и реализаций
+ * из файла properties и внедрение зависимостей в поля объектов
+ * с помощью Reflection.
+ */
 public class Injector {
     private Properties properties;
 
     public Injector()
     {
+        /** * Объект для хранения конфигурационных пар "ключ-значение".
+         */
         properties = new Properties();
 
+        /**
+         * Конструктор по умолчанию.
+         * Инициализирует объект {@link Properties} и загружает конфигурацию
+         * из файла config.properties.
+         */
         try(InputStream in = getClass().getClassLoader().getResourceAsStream("config.properties"))
         {
             if(in != null){
@@ -25,6 +39,18 @@ public class Injector {
         }
     }
 
+    /**
+     * Метод для автоматического внедрения зависимостей в переданный объект.
+     * <p>
+     * Метод сканирует все поля переданного объекта. Если поле помечено
+     * аннотацией {@link AutoInjectable}, метод определяет тип поля,
+     * находит соответствующий класс реализации в настройках, создает экземпляр
+     * этого класса и присваивает его полю.
+     *
+     * @param object Экземпляр объекта, в поля которого необходимо внедрить зависимости.
+     * @param <T>    Параметризованный тип передаваемого объекта.
+     * @return Тот же самый объект с инициализированными полями-зависимостями.
+     */
     public <T> T inject(T object) {
         Class<?> cls = object.getClass();
 
